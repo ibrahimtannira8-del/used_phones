@@ -22,8 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             
             // إدخال المستخدم الجديد في قاعدة البيانات
-            $stmt = $conn->prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
-            if ($stmt->execute([$name, $email, $hashed_password])) {
+            $stmt = $conn->prepare("
+    INSERT INTO users (name, full_name, email, password)
+    VALUES (?, ?, ?, ?)
+");
+
+if ($stmt->execute([
+    $name,
+    $name,
+    $email,
+    $hashed_password
+])) {
                 $success = "تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.";
             } else {
                 $error = "حدث خطأ أثناء التسجيل، جرب مرة أخرى لاحقاً.";

@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "db.php";
@@ -18,7 +19,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         try {
 
             $stmt = $conn->prepare(
-                "SELECT id, full_name, email, password
+                "SELECT
+                    id,
+                    COALESCE(NULLIF(full_name, ''), name) AS full_name,
+                    email,
+                    password,
+                    role
                  FROM users
                  WHERE email = ?"
             );
@@ -34,8 +40,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["user_id"] = $user["id"];
                 $_SESSION["full_name"] = $user["full_name"];
                 $_SESSION["email"] = $user["email"];
+                $_SESSION["role"] = $user["role"];
 
-                header("Location: index.php");
+                if ($user["role"] === "admin") {
+
+                    header("Location: admin.php");
+
+                } else {
+
+                    header("Location: index.php");
+
+                }
+
                 exit;
 
             } else {
@@ -46,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } catch (PDOException $e) {
 
-            $message = "تعذر إكمال تسجيل الدخول. سنراجع السبب في مرحلة حل المشاكل.";
+            $message = "تعذر إكمال تسجيل الدخول.";
 
         }
     }
@@ -180,4 +196,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         >
 
         <button type="submit">تسجيل الدخول</button>
+
     </form>
+
+    <div class="register-link">
+        ليس لديك حساب؟
+        <a href="register.php">إنشاء حساب جديد</a>
+    </div>
+
+</div>
+
+</body>
+</html>
